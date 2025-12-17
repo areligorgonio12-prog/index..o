@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talpa Sabor & Descanso - Interfaz Unificada</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* 1. Estilos Globales y Layout */
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f0f5;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-screen {
+            width: 100%;
+            max-width: 440px; /* Simulación de móvil */
+            background-color: #fff;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 2. Encabezado */
+        header {
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-products { background-color: #8b0000; } /* Vino/Dulces */
+        .header-hotels { background-color: #4db6ac; }    /* Turquesa/Hoteles */
+        .header-carwash { background-color: #0077b6; }   /* Azul/Autolavado */
+
+        header .left-icons, header .right-icons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        header .icon {
+            font-size: 1.5em;
+            cursor: pointer;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .header-logo {
+            height: 30px; /* Tamaño del logo */
+            width: auto;
+            border-radius: 5px;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+        
+        .header-title-container {
+            display: flex;
+            align-items: center;
+            text-align: left;
+        }
+        .header-title-container span {
+            flex-shrink: 0; 
+        }
+
+        .content {
+            padding: 20px;
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-bottom: 70px;
+        }
+
+        /* Ocultar contenido de pantallas */
+        .screen-content { display: none; }
+        .screen-content.active { display: block; }
+        
+        /* 3. Estilos de Botones Principales */
+        .module-button {
+            display: block;
+            width: 100%;
+            padding: 25px 20px;
+            margin-bottom: 25px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #ffffff;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .module-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .products-button { background-color: #e57373; }
+        .hotels-button { background-color: #4db6ac; }
+        .carwash-button { background-color: #0077b6; }
+
+        /* 4. Barra de Navegación Inferior (Global) */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-around;
+            max-width: 440px;
+            margin: 0 auto;
+            z-index: 20;
+        }
+
+        .nav-item {
+            color: #616161;
+            font-size: 0.8em;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .nav-item.active { color: #8b0000; }
+        .nav-item:hover { color: #8b0000; }
+
+        /* 5. Estilos de Listas y Tarjetas */
+        h2 { color: #333; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
+        
+        .romeria-card, .hotel-card, .carwash-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            padding: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .romeria-card:hover, .hotel-card:hover, .carwash-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .romeria-info, .hotel-info, .carwash-info { flex-grow: 1; padding-right: 10px; }
+        .romeria-info h3 { margin: 0 0 5px 0; color: #8b0000; }
+        .hotel-info h3 { margin: 0 0 5px 0; color: #4db6ac; }
+        .carwash-info h3 { margin: 0 0 5px 0; color: #0077b6; }
+        
+        .romeria-card img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; margin-right: 15px; }
+        .hotel-card img.main-img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; margin-right: 0; margin-bottom: 10px; }
+        .carwash-card img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; margin-right: 15px; }
+
+        .location-btn {
+            background-color: #007bff;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            margin-top: 10px;
+            flex-shrink: 0; 
+            transition: background-color 0.2s;
+        }
+        
+        .location-btn:hover {
+            background-color: #0056b3;
+        }
+        
+        .location-btn i { margin-right: 5px; font-size: 1em; }
+
+        /* Productos */
+        .product-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .product-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .product-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 10px; }
+        .product-item-details { flex-grow: 1; }
+        .product-item-details h4 { margin: 0; font-size: 1em; color: #333; }
+        .product-item-price { font-weight: bold; color: #008000; }
+
+        /* Habitaciones */
+        .room-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .room-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .room-card img { width: 100px; height: 80px; object-fit: cover; border-radius: 8px; margin-right: 15px; }
+        .room-details { flex-grow: 1; }
+        .room-details h4 { margin: 0 0 5px 0; color: #333; }
+        .room-price-info { text-align: right; }
+        .room-price-info .price { font-size: 1.2em; font-weight: bold; color: #008000; }
+        .reserve-btn { 
+            background-color: #4db6ac; 
+            color: white; 
+            padding: 8px 15px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin-top: 5px;
+            transition: background-color 0.2s;
+        }
+        
+        .reserve-btn:hover {
+            background-color: #3a8a82;
+        }
+
+        /* Servicios de Autolavado */
+        .wash-service-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: transform 0.2s, box-shadow 0.2s;
+            background-color: #f8fbff;
+        }
+        
+        .wash-service-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .wash-service-card img { 
+            width: 80px; 
+            height: 80px; 
+            object-fit: cover; 
+            border-radius: 8px; 
+            margin-right: 15px; 
+        }
+        
+        .wash-service-details { 
+            flex-grow: 1; 
+        }
+        
+        .wash-service-details h4 { 
+            margin: 0 0 5px 0; 
+            color: #0077b6; 
+        }
+        
+        .wash-service-features {
+            font-size: 0.85em;
+            color: #555;
+            margin-top: 5px;
+        }
+        
+        .wash-service-price { 
+            text-align: right; 
+        }
+        
+        .wash-service-price .price { 
+            font-size: 1.2em; 
+            font-weight: bold; 
+            color: #008000; 
+        }
+        
+        .book-wash-btn { 
+            background-color: #0077b6; 
+            color: white; 
+            padding: 8px 15px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin-top: 5px;
+            transition: background-color 0.2s;
+        }
+        
+        .book-wash-btn:hover {
+            background-color: #005a8d;
+        }
+
+        .primary-btn { 
+            color: white; 
+            padding: 15px; 
+            border: none; 
+            border-radius: 10px; 
+            width: 100%; 
+            font-size: 1.2em; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .products-btn { background-color: #e57373; }
+        .hotels-btn { background-color: #4db6ac; }
+        .carwash-btn { background-color: #0077b6; }
+
+        /* Formularios */
+        .search-form input, .search-form select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        /* Confirmación */
+        .confirmation-box {
+            text-align: center;
+            padding: 30px 20px;
+            border: 2px solid #8b0000;
+            border-radius: 15px;
+            background-color: #fff8f8;
+        }
+        .confirmation-box i {
+            font-size: 4em;
+            color: #8b0000;
+            margin-bottom: 20px;
+        }
+
+        /* QR Code placeholder */
+        .qr-code {
+            margin: 20px auto;
+            width: 150px;
+            height: 150px;
+            background-color: #ddd;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            color: #666;
+        }
+        
+        /* Categorías de productos */
+        .product-category {
+            margin-top: 30px;
+        }
+        
+        .product-category h3 {
+            color: #8b0000;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        
+        /* Dirección de romería */
+        .romeria-address {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Estrellas de calificación */
+        .rating {
+            color: #ffc107;
+            margin: 5px 0;
+        }
+
+        /* Nuevos estilos para funcionalidad offline */
+        .offline-guide {
+            background-color: #f8f9fa;
+            border: 2px solid #4db6ac;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .direction-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #4db6ac;
+        }
+        
+        .step-number {
+            background: #4db6ac;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex-grow: 1;
+        }
+        
+        .landmark {
+            font-weight: bold;
+            color: #8b0000;
+        }
+        
+        .distance {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .offline-map {
+            width: 100%;
+            height: 200px;
+            background: #e9ecef;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #666;
+        }
+        
+        .offline-badge {
+            background: #ffc107;
+            color: #856404;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+
+        /* Estilos para autolavado */
+        .service-badge {
+            background: #0077b6;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7em;
+            margin-left: 5px;
+            display: inline-block;
+        }
+        
+        .service-badge.popular {
+            background: #ff6b35;
+        }
+        
+        .wash-duration {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-screen">
+        
+        <header id="app-header" class="header-products">
+            <div class="left-icons">
+                <i class="fas fa-arrow-left icon" onclick="goBack()"></i>
+            </div>
+            <div class="header-title-container">
+                <i class="fas fa-mountain header-logo" style="font-size: 1.8em;"></i> 
+                <span id="header-title">Talpa Sabor & Descanso</span>
+            </div>
+            <div class="right-icons">
+                <i class="fas fa-language icon" onclick="toggleLanguage()" title="Cambiar Idioma"></i>
+                <i class="fas fa-shopping-cart icon" onclick="showScreen('carrito')"></i>
+                <i class="fas fa-wifi-slash icon" id="offline-indicator" style="display: none;" title="Modo Sin Conexión"></i>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <div id="dashboard" class="screen-content active">
+                <h1 style="color: #8b0000; font-size: 2em; text-align: center;">Bienvenido a Talpa</h1>
+                <p style="color: #666; text-align: center; margin-bottom: 40px;" id="slogan">"Tu guía completa para el sabor y el descanso en Talpa."</p>
+                <div style="text-align: center; font-style: italic; color: #4db6ac; margin-bottom: 30px;" id="current-language">Idioma: Español</div>
+
+                <a href="#" class="module-button products-button" onclick="showScreen('catalogo')">
+                    <i class="fas fa-shopping-basket"></i> Comprar Productos Locales
+                </a>
+
+                <a href="#" class="module-button hotels-button" onclick="showScreen('busqueda-hoteles')">
+                    <i class="fas fa-hotel"></i> Reservar Hoteles
+                </a>
+
+                <a href="#" class="module-button carwash-button" onclick="showScreen('autolavado')">
+                    <i class="fas fa-car"></i> Autolavado Terriquez
+                </a>
+            </div>
+
+            <!-- NUEVA PANTALLA: Autolavado Terriquez -->
+            <div id="autolavado" class="screen-content">
+                <h2 style="color: #0077b6;"><i class="fas fa-car"></i> Autolavado Terriquez</h2>
+                <p style="color: #666; margin-bottom: 20px;">Lavado profesional para tu vehículo con los mejores productos y atención personalizada.</p>
+                
+                <div class="carwash-card">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQnPZazSMF9YnyXxch2uL3ZI0GOKdUqW92Ww&s" alt="Autolavado Terriquez">
+                    <div class="carwash-info">
+                        <h3>Autolavado Terriquez</h3>
+                        <p>Especialistas en lavado automotriz desde 2010</p>
+                        <div class="romeria-address">Av. Revolución 345, Centro, Talpa de Allende</div>
+                        <div class="rating">⭐⭐⭐⭐⭐ (4.8)</div>
+                        <p><i class="fas fa-clock"></i> Horario: 8:00 AM - 8:00 PM</p>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Autolavado+Terriquez+Talpa+de+Allende" target="_blank" class="location-btn">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+
+                <h3 style="color: #0077b6; margin-top: 30px;">Tipos de Lavado Disponibles</h3>
+                
+                <div class="wash-service-card" onclick="showWashDetail('basico')">
+                    <img src="https://www.llantasdelvalle.com/wp-content/uploads/2024/06/Auto-brillante-despu%C3%A9s-de-un-lavado-b%C3%A1sico.jpg" alt="Lavado Básico">
+                    <div class="wash-service-details">
+                        <h4>Lavado Básico <span class="service-badge">POPULAR</span></h4>
+                        <p>Lavado exterior completo con shampoo premium y secado manual.</p>
+                        <div class="wash-service-features">
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Lavado exterior<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Secado manual<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Limpieza de vidrios
+                        </div>
+                        <div class="wash-duration"><i class="fas fa-clock"></i> 20-30 minutos</div>
+                    </div>
+                    <div class="wash-service-price">
+                        <span class="price">$150 MXN</span>
+                        <button class="book-wash-btn">Reservar</button>
+                    </div>
+                </div>
+
+                <div class="wash-service-card" onclick="showWashDetail('completo')">
+                    <img src="https://elcortijoperu.com/wp-content/uploads/Servicios-lavado-7-1024x681.jpg" alt="Lavado Completo">
+                    <div class="wash-service-details">
+                        <h4>Lavado Completo</h4>
+                        <p>Lavado exterior + interior básico. Aspirado y limpieza de tapicería.</p>
+                        <div class="wash-service-features">
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Lavado exterior completo<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Aspirado interior<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Limpieza de tablero<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Aplicación de aromatizante
+                        </div>
+                        <div class="wash-duration"><i class="fas fa-clock"></i> 45-60 minutos</div>
+                    </div>
+                    <div class="wash-service-price">
+                        <span class="price">$300 MXN</span>
+                        <button class="book-wash-btn">Reservar</button>
+                    </div>
+                </div>
+
+                <div class="wash-service-card" onclick="showWashDetail('premium')">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLqm9dHERAssLuN1sCDTcMrUbSbqvKmZhr2Q&s" alt="Lavado Premium">
+                    <div class="wash-service-details">
+                        <h4>Lavado Premium <span class="service-badge popular">RECOMENDADO</span></h4>
+                        <p>Servicio completo interior y exterior con encerado y tratamiento de llantas.</p>
+                        <div class="wash-service-features">
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Lavado completo interior/exterior<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Encerado a mano<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Tratamiento de llantas<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Limpieza de motor básica
+                        </div>
+                        <div class="wash-duration"><i class="fas fa-clock"></i> 60-90 minutos</div>
+                    </div>
+                    <div class="wash-service-price">
+                        <span class="price">$500 MXN</span>
+                        <button class="book-wash-btn">Reservar</button>
+                    </div>
+                </div>
+
+                <div class="wash-service-card" onclick="showWashDetail('detallado')">
+                    <img src="https://www.firstclassdetallado.com/wp-content/uploads/2019/01/Servicio-de-detallado-1-1000x500.gif" alt="Detallado Profesional">
+                    <div class="wash-service-details">
+                        <h4>Detallado Profesional</h4>
+                        <p>Servicio premium con pulido, descontaminación y tratamiento acrílico.</p>
+                        <div class="wash-service-features">
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Pulido profesional<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Descontaminación de pintura<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Tratamiento acrílico<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Renovación de plásticos
+                        </div>
+                        <div class="wash-duration"><i class="fas fa-clock"></i> 3-4 horas</div>
+                    </div>
+                    <div class="wash-service-price">
+                        <span class="price">$1,200 MXN</span>
+                        <button class="book-wash-btn">Reservar</button>
+                    </div>
+                </div>
+
+                <div class="wash-service-card" onclick="showWashDetail('motor')">
+                    <img src="https://media.wd40.es/app/uploads/2020/10/22092546/Como-limpiar-el-motor-del-coche-en-seco.jpeg" alt="Limpieza de Motor">
+                    <div class="wash-service-details">
+                        <h4>Limpieza de Motor</h4>
+                        <p>Limpieza profunda del compartimiento del motor con productos especializados.</p>
+                        <div class="wash-service-features">
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Limpieza profunda de motor<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Desengrasante especializado<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Protección de componentes<br>
+                            <i class="fas fa-check-circle" style="color: #4CAF50;"></i> Inspección visual
+                        </div>
+                        <div class="wash-duration"><i class="fas fa-clock"></i> 45-60 minutos</div>
+                    </div>
+                    <div class="wash-service-price">
+                        <span class="price">$350 MXN</span>
+                        <button class="book-wash-btn">Reservar</button>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; text-align: center;">
+                    <button class="primary-btn carwash-btn" onclick="showScreen('reserva-autolavado')">
+                        <i class="fas fa-calendar-alt"></i> Reservar Lavado
+                    </button>
+                </div>
+            </div>
+
+            <!-- NUEVA PANTALLA: Detalle de Lavado -->
+            <div id="wash-detail" class="screen-content">
+                <h2 id="wash-detail-title" style="color: #0077b6;">Detalle del Servicio</h2>
+                
+                <img id="wash-detail-img" src="https://www.llantasdelvalle.com/wp-content/uploads/2024/06/Auto-brillante-despu%C3%A9s-de-un-lavado-b%C3%A1sico.jpg" alt="Servicio de Lavado" style="width: 100%; border-radius: 10px; margin-bottom: 20px;">
+                
+                <h3 id="wash-detail-name" style="font-size: 1.5em; color: #0077b6; margin-top: 0;">Lavado Básico</h3>
+                <p id="wash-detail-desc">Lavado exterior completo con shampoo premium y secado manual.</p>
+
+                <div style="border: 1px solid #e0f0ff; background-color: #f8fbff; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    <h4 style="color: #0077b6; margin-top: 0;">¿Qué incluye?</h4>
+                    <ul id="wash-includes-list" style="padding-left: 20px;">
+                        <li>Lavado exterior con shampoo premium</li>
+                        <li>Secado manual con microfibras</li>
+                        <li>Limpieza de vidrios exteriores</li>
+                        <li>Aspirado rápido de alfombras</li>
+                    </ul>
+                </div>
+
+                <div style="border: 1px solid #f0f0f0; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    <label style="font-weight: bold; display: block; color: #0077b6;">Tipo de Vehículo</label>
+                    <select id="vehicle-type" onchange="updateWashPrice()">
+                        <option value="car" selected>Automóvil - $150 MXN</option>
+                        <option value="suv">SUV/Camioneta - $180 MXN</option>
+                        <option value="truck">Camión Pick-up - $200 MXN</option>
+                        <option value="van">Van/Minivan - $220 MXN</option>
+                    </select>
+                    
+                    <label style="font-weight: bold; display: block; color: #0077b6; margin-top: 15px;">Fecha y Hora</label>
+                    <input type="datetime-local" id="wash-datetime" value="2025-11-18T10:00" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    
+                    <div style="margin-top: 15px; padding: 10px; background-color: #fff3cd; border-radius: 5px; border: 1px solid #ffeaa7;">
+                        <i class="fas fa-info-circle" style="color: #856404;"></i>
+                        <span style="font-size: 0.9em;">Recomendamos llegar 10 minutos antes de tu cita.</span>
+                    </div>
+                </div>
+                
+                <div class="price-display" id="wash-detail-price-display" style="font-size: 1.3em; font-weight: bold; text-align: center; padding: 15px; background-color: #f0f8ff; border-radius: 10px; margin-bottom: 20px;">
+                    Total: $150 MXN
+                </div>
+                
+                <button class="primary-btn carwash-btn" onclick="showScreen('confirmacion-autolavado')">
+                    <i class="fas fa-calendar-check"></i> Confirmar Reserva
+                </button>
+            </div>
+
+            <!-- NUEVA PANTALLA: Reserva Autolavado -->
+            <div id="reserva-autolavado" class="screen-content">
+                <h2 style="color: #0077b6;">Reservar Autolavado</h2>
+                
+                <div class="search-form">
+                    <label style="font-weight: bold; color: #0077b6;">Tipo de Servicio</label>
+                    <select id="service-type">
+                        <option value="basico">Lavado Básico</option>
+                        <option value="completo">Lavado Completo</option>
+                        <option value="premium">Lavado Premium</option>
+                        <option value="detallado">Detallado Profesional</option>
+                        <option value="motor">Limpieza de Motor</option>
+                    </select>
+                    
+                    <label style="font-weight: bold; color: #0077b6;">Tipo de Vehículo</label>
+                    <select id="reserva-vehicle-type">
+                        <option value="car">Automóvil</option>
+                        <option value="suv">SUV/Camioneta</option>
+                        <option value="truck">Camión Pick-up</option>
+                        <option value="van">Van/Minivan</option>
+                    </select>
+                    
+                    <label style="font-weight: bold; color: #0077b6;">Fecha y Hora</label>
+                    <input type="datetime-local" id="reserva-datetime" value="2025-11-18T10:00">
+                    
+                    <label style="font-weight: bold; color: #0077b6;">Placas del Vehículo</label>
+                    <input type="text" placeholder="Ej: ABC-123" id="vehicle-plates">
+                </div>
+                
+                <button class="primary-btn carwash-btn" onclick="showScreen('confirmacion-autolavado')">
+                    <i class="fas fa-check-circle"></i> Confirmar Reserva
+                </button>
+            </div>
+
+            <!-- NUEVA PANTALLA: Confirmación Autolavado -->
+            <div id="confirmacion-autolavado" class="screen-content">
+                <div class="confirmation-box" style="background-color: #f0f8ff; border-color: #0077b6;">
+                    <i class="fas fa-car" style="color: #0077b6; font-size: 4em;"></i>
+                    <h2>¡Reserva Confirmada!</h2>
+                    <p>Tu cita en <strong>Autolavado Terriquez</strong> ha sido agendada.</p>
+                    <p style="font-weight: bold;">Número de Reserva: <span style="color: #0077b6;">AL78901</span></p>
+                    
+                    <div style="text-align: left; background-color: white; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                        <h4 style="color: #0077b6; margin-top: 0;">Detalles de la Reserva:</h4>
+                        <p><strong>Servicio:</strong> Lavado Básico</p>
+                        <p><strong>Vehículo:</strong> Automóvil</p>
+                        <p><strong>Fecha:</strong> 18/Nov/2025</p>
+                        <p><strong>Hora:</strong> 10:00 AM</p>
+                        <p><strong>Total:</strong> $150 MXN</p>
+                    </div>
+                    
+                    <div class="qr-code">
+                        [CÓDIGO QR AUTOLAVADO]
+                    </div>
+                    
+                    <p style="font-size: 0.9em; color: #666;">*Presenta este código al llegar al autolavado*</p>
+                    <p style="margin-top: 15px;"><i class="fas fa-map-marker-alt"></i> Av. Revolución 345, Centro, Talpa de Allende</p>
+                </div>
+            </div>
+
+            <div id="catalogo" class="screen-content">
+                <h2>Elige tu Romería</h2>
+                
+                <div class="romeria-card" onclick="showRomeriasProducts('el-milagro')">
+                    <img src="https://cdn.empresasenmexico.net/IMG/mx/83251_1.jpg" alt="Logo Rollería El Milagro">
+                    <div class="romeria-info">
+                        <h3>Rollería El Milagro</h3>
+                        <p>Especialidad: Rollos de guayaba tradicional y rompope.</p>
+                        <div class="romeria-address">Benito Juárez 12, Centro</div>
+                        <div class="rating">⭐⭐⭐⭐⭐</div>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Rolleria+El+Milagro+Benito+Juarez+12+Centro+Talpa+de+Allende+Jalisco" target="_blank" class="location-btn" id="location-el-milagro">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+
+                <div class="romeria-card" onclick="showRomeriasProducts('los-sanchez')">
+                    <img src="https://cdn.empresasenmexico.net/IMG/mx/83251_1.jpg" alt="Logo Rollería Los Sánchez">
+                    <div class="romeria-info">
+                        <h3>Rollería Los Sánchez</h3>
+                        <p>Especialidad: Rollos rellenos de leche quemada y tejocote.</p>
+                        <div class="romeria-address">Independencia 61, Centro</div>
+                        <div class="rating">⭐⭐⭐⭐</div>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Rolleria+Los+Sanchez+Independencia+61+Centro+Talpa+de+Allende+Jalisco" target="_blank" class="location-btn" id="location-los-sanchez">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+            </div>
+
+            <div id="romeria-products-view" class="screen-content">
+                <h2 id="romeria-products-title">Productos de...</h2>
+                
+                <div class="product-category">
+                    <h3>Rollos de Guayaba</h3>
+                    <div class="product-item" onclick="showProductDetail('rollo-tradicional')">
+                        <img src="https://i.pinimg.com/originals/fd/bd/6c/fdbd6cdf926e5844ced66b9d775b53c9.jpg" alt="Rollo Tradicional">
+                        <div class="product-item-details">
+                            <h4>Rollo de Guayaba Tradicional</h4>
+                            <p>Fresco y auténtico sabor a guayaba.</p>
+                        </div>
+                        <span class="product-item-price" id="price-rollo-tradicional">$80 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('rollo-leche')">
+                        <img src="https://gourmetdemexico.com.mx/wp-content/uploads/2023/09/rollo-de-guayaba3-1024x678.jpg" alt="Rollo Leche Quemada">
+                        <div class="product-item-details">
+                            <h4>Rollo Relleno de Leche Quemada</h4>
+                            <p>La combinación perfecta de dulce y cremoso.</p>
+                        </div>
+                        <span class="product-item-price" id="price-rollo-leche">$95 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('rollo-cajeta')">
+                        <img src="https://nogate.com.mx/images/uploads/descubre_el_rollo_de_guayaba_con_cajeta_un_tesoro_de_la_dulceria_mexicana.jpg" alt="Rollo Cajeta">
+                        <div class="product-item-details">
+                            <h4>Rollo de Cajeta</h4>
+                            <p>Delicioso rollo relleno de cajeta artesanal.</p>
+                        </div>
+                        <span class="product-item-price" id="price-rollo-cajeta">$100 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('rollo-pina')">
+                        <img src="https://i.ytimg.com/vi/aJzUkKOzbio/maxresdefault.jpg" alt="Rollo Piña">
+                        <div class="product-item-details">
+                            <h4>Rollo de Piña</h4>
+                            <p>Exquisito rollo con relleno de piña caramelizada.</p>
+                        </div>
+                        <span class="product-item-price" id="price-rollo-pina">$90 MXN</span>
+                    </div>
+                </div>
+                
+                <div class="product-category">
+                    <h3>Licores y Dulces</h3>
+                    <div class="product-item" onclick="showProductDetail('rompope')">
+                        <img src="https://i5.walmartimages.com.mx/gr/images/product-images/img_large/00750104370140L.jpg?odnHeight=612&odnWidth=612&odnBg=FFFFFF" alt="Rompope">
+                        <div class="product-item-details">
+                            <h4>Rompope Artesanal (1 Litro)</h4>
+                            <p>Con la receta secreta de la casa, sabor nuez.</p>
+                        </div>
+                        <span class="product-item-price" id="price-rompope">$180 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('cocadas')">
+                        <img src="https://tse1.mm.bing.net/th/id/OIP.apM4iq2dfYxClbboDUnQmwHaEK?pid=ImgDetMain" alt="Cocadas">
+                        <div class="product-item-details">
+                            <h4>Cocadas Tradicionales (Paquete)</h4>
+                            <p>Dulce de coco suave, recién horneado.</p>
+                        </div>
+                        <span class="product-item-price" id="price-cocadas">$60 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('ate-membrillo')">
+                        <img src="https://th.bing.com/th/id/R.30a4a97bd7bdce425a80f9a60f2eb215?rik=j9xos%2fsJU1U8Yw&pid=ImgRaw&r=0" alt="Ate de Membrillo">
+                        <div class="product-item-details">
+                            <h4>Ate de Membrillo (200g)</h4>
+                            <p>Un clásico dulce de fruta, ideal para acompañar queso.</p>
+                        </div>
+                        <span class="product-item-price" id="price-ate-membrillo">$70 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('dulce-tejocote')">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRU_nV0dR1TpejrEaBvTFkkj6ATzCO9ZdN5wQ&s" alt="Dulce de Tejocote">
+                        <div class="product-item-details">
+                            <h4>Dulce de Tejocote (200g)</h4>
+                            <p>Dulce tradicional de tejocote, sabor único.</p>
+                        </div>
+                        <span class="product-item-price" id="price-dulce-tejocote">$75 MXN</span>
+                    </div>
+                </div>
+
+                <div class="product-category">
+                    <h3>Especialidades de la Casa</h3>
+                    <div class="product-item" onclick="showProductDetail('cajeta-artesanal')">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7Zimux4dh038WSu4xUh1FoRCeB-OZJnxDhg&s" alt="Cajeta Artesanal">
+                        <div class="product-item-details">
+                            <h4>Cajeta Artesanal (500g)</h4>
+                            <p>Deliciosa cajeta de leche de cabra, elaborada tradicionalmente.</p>
+                        </div>
+                        <span class="product-item-price" id="price-cajeta-artesanal">$120 MXN</span>
+                    </div>
+                    <div class="product-item" onclick="showProductDetail('mermelada-guayaba')">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRA4b0nGYII9E0HjPs8YIIvZ2L0hNglLCXBQ&s" alt="Mermelada de Guayaba">
+                        <div class="product-item-details">
+                            <h4>Mermelada de Guayaba (250g)</h4>
+                            <p>Mermelada casera con el auténtico sabor de la guayaba.</p>
+                        </div>
+                        <span class="product-item-price" id="price-mermelada-guayaba">$65 MXN</span>
+                    </div>
+                </div>
+                
+                <!-- Botón de ubicación en la vista de productos -->
+                <div style="margin-top: 30px; text-align: center;">
+                    <a id="romeria-location-btn" href="#" target="_blank" class="location-btn" style="display: inline-flex; padding: 12px 20px; font-size: 1em;">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ver Ubicación en Mapa</span>
+                    </a>
+                </div>
+            </div>
+
+            <div id="producto-detalle" class="screen-content">
+                <img id="product-detail-img" src="https://i.pinimg.com/originals/fd/bd/6c/fdbd6cdf926e5844ced66b9d775b53c9.jpg" alt="Rollo de Guayaba" style="width: 100%; border-radius: 10px; margin-bottom: 20px;">
+                
+                <h3 id="product-detail-name" style="font-size: 1.5em; color: #8b0000; margin-top: 0;">Rollo de Guayaba Tradicional</h3>
+                <p id="product-detail-desc">Fresco y auténtico sabor a guayaba, directamente de la Romería.</p>
+
+                <div style="border: 1px solid #f0f0f0; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    <label style="font-weight: bold; display: block;">Tamaño / Peso</label>
+                    <select id="size" onchange="updateProductPrice()">
+                        <option value="s">Pequeño (250g) - $80 MXN</option>
+                        <option value="m" selected>Mediano (500g) - $150 MXN</option>
+                        <option value="l">Grande (1kg) - $280 MXN</option>
+                    </select>
+                    
+                    <label style="font-weight: bold; display: block; margin-top: 15px;">Cantidad</label>
+                    <input type="number" id="quantity" value="1" min="1" style="width: 50px; display: block;" onchange="updateProductPrice()">
+                </div>
+                
+                <div class="price-display" id="product-detail-price-display">Precio Total Estimado: *$150 MXN*</div>
+                
+                <button class="primary-btn products-btn" onclick="showScreen('carrito')">
+                    <i class="fas fa-cart-plus"></i> Añadir al Carrito
+                </button>
+            </div>
+
+            <div id="carrito" class="screen-content">
+                <h2>🛒 Resumen y Pago</h2>
+
+                <div style="border: 1px solid #ddd; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    <h4 style="margin: 0;">2 ítems de Rollería El Milagro</h4>
+                    <p style="font-size: 0.9em;">Total Productos: $480 MXN</p>
+                </div>
+                
+                <h3 style="color: #8b0000;">Modo de Entrega</h3>
+                <div style="border: 2px solid #e57373; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+                    <label><input type="radio" name="delivery" checked> *Apartar y Recoger* (Rollería El Milagro)</label>
+                    <input type="datetime-local" value="2025-11-16T15:00" style="margin-top: 10px;">
+                </div>
+                
+                <div style="border: 1px solid #ddd; border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+                    <label><input type="radio" name="delivery"> Envío a Domicilio</label>
+                </div>
+
+                <div style="text-align: center; font-size: 1.3em; font-weight: bold;">
+                    Total Final: $480 MXN
+                </div>
+                
+                <button class="primary-btn products-btn" onclick="showScreen('confirmacion-compra')">
+                    Continuar y Pagar con Tarjeta en Línea
+                </button>
+            </div>
+            
+            <div id="confirmacion-compra" class="screen-content">
+                <div class="confirmation-box">
+                    <i class="fas fa-check-circle"></i>
+                    <h2>¡Pedido Confirmado!</h2>
+                    <p>Tu pedido *#12345* ha sido aprobado.</p>
+                    <h3 style="color: #8b0000;">Muestra este código al recoger:</h3>
+                    <div class="qr-code">
+                        [CÓDIGO QR]
+                    </div>
+                    <p style="font-size: 0.9em;">*Recoger 16/Nov a las 3:00 PM* en Rollería El Milagro</p>
+                </div>
+            </div>
+
+            <div id="busqueda-hoteles" class="screen-content">
+                <h2>🔍 Define tu Estancia</h2>
+                <div class="search-form">
+                    <input type="date" value="2025-12-24">
+                    <input type="date" value="2025-12-26">
+                    <input type="number" placeholder="No. de Adultos" value="2" min="1">
+                    <select>
+                        <option>Cercano al Santuario</option>
+                        <option>Centro Histórico</option>
+                        <option>Económico</option>
+                    </select>
+                </div>
+                <button class="primary-btn hotels-btn" onclick="showScreen('resultados-hoteles')">
+                    Buscar Hoteles
+                </button>
+            </div>
+            
+            <div id="resultados-hoteles" class="screen-content">
+                <h2>⭐ Hoteles Disponibles (5 Resultados)</h2>
+
+                <div class="hotel-card" onclick="showHotelDetails('diamante')">
+                    <img class="main-img" src="https://www.hospedarme.com.mx/wp-content/uploads/2019/07/hotel-diamante-hoteles-en-talpa-de-allende.jpg" alt="Hotel Diamante">
+                    <div class="hotel-info">
+                        <h3>Hotel Diamante</h3>
+                        <div class="rating">⭐⭐⭐⭐</div>
+                        <p style="font-weight: bold;">Desde $750 MXN / Noche</p>
+                        <p style="font-size: 0.9em;"><i class="fas fa-wifi"></i> <i class="fas fa-parking"></i></p>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Diamante+Talpa+de+Allende+Jalisco" target="_blank" class="location-btn">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+
+                <div class="hotel-card" onclick="showHotelDetails('parroquia')">
+                    <img class="main-img" src="https://tse1.explicit.bing.net/th/id/OIP.pYG6gCxMn1p6j9a9exYrWAHaDf?pid=ImgDetMain" alt="Hotel La Parroquia">
+                    <div class="hotel-info">
+                        <h3>Hotel La Parroquia</h3>
+                        <div class="rating">⭐⭐⭐</div>
+                        <p style="font-weight: bold;">Desde $480 MXN / Noche (Opción Económica)</p>
+                        <p style="font-size: 0.9em;"><i class="fas fa-wifi"></i></p>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Hotel+La+Parroquia+Talpa+de+Allende+Jalisco" target="_blank" class="location-btn">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+                
+                <div class="hotel-card" onclick="showHotelDetails('providencia')">
+                    <img class="main-img" src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/0e/fd/13/photo0jpg.jpg?w=1200&h=1200&s=1" alt="Hotel Providencia">
+                    <div class="hotel-info">
+                        <h3>Hotel Providencia</h3>
+                        <div class="rating">⭐⭐⭐⭐</div>
+                        <p style="font-weight: bold;">Desde $620 MXN / Noche</p>
+                        <p style="font-size: 0.9em;"><i class="fas fa-wifi"></i> <i class="fas fa-parking"></i></p>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Providencia+Talpa+de+Allende+Jalisco" target="_blank" class="location-btn">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+
+                <div class="hotel-card" onclick="showHotelDetails('pedregal')">
+                    <img class="main-img" src="https://th.bing.com/th/id/R.65df7e73c673ba0c7d9b48bfd6f53e38?rik=afuea%2fPctBMYgg&pid=ImgRaw&r=0" alt="Hotel Pedregal">
+                    <div class="hotel-info">
+                        <h3>Hotel Pedregal</h3>
+                        <div class="rating">⭐⭐⭐</div>
+                        <p style="font-weight: bold;">Desde $500 MXN / Noche</p>
+                        <p style="font-size: 0.9em;"><i class="fas fa-parking"></i></p>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Pedregal+Talpa+de+Allende+Jalisco" target="_blank" class="location-btn">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+
+                <div class="hotel-card" onclick="showHotelDetails('plaza')">
+                    <img class="main-img" src="https://tse4.mm.bing.net/th/id/OIP.1B9eZGApx9GmQVMiUDs9MgHaDf?pid=ImgDetMain" alt="Hotel Plaza">
+                    <div class="hotel-info">
+                        <h3>Hotel Plaza</h3>
+                        <div class="rating">⭐⭐⭐⭐</div>
+                        <p style="font-weight: bold;">Desde $700 MXN / Noche</p>
+                        <p style="font-size: 0.9em;"><i class="fas fa-wifi"></i> <i class="fas fa-tv"></i></p>
+                    </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Plaza+Talpa+de+Allende+Jalisco" target="_blank" class="location-btn">
+                        <i class="fas fa-map-marker-alt"></i> <span class="location-text">Ubicación</span>
+                    </a>
+                </div>
+
+            </div>
+
+            <div id="hotel-detalle" class="screen-content">
+                <img id="hotel-detail-main-img" src="" alt="Hotel Detalle" style="width: 100%; height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 15px;">
+                
+                <h2 id="hotel-detail-name-title" style="color: #4db6ac; margin-top: 0;">Hotel Detalle</h2>
+                <p>Ubicación céntrica, ideal para peregrinos y turistas. Se aceptan pagos con tarjeta en línea.</p>
+
+                <h3 style="color: #4db6ac; margin-top: 30px;">Habitaciones Disponibles</h3>
+                
+                <div id="room-list-container">
+                    <!-- Las habitaciones se cargarán dinámicamente aquí -->
+                </div>
+            </div>
+
+            <div id="reserva-huesped" class="screen-content">
+                <h2>✅ Completa tu Reserva</h2>
+                <div style="background-color: #f0fafa; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    *Hotel Diamante* | Hab. Doble Lujo<br>
+                    Check-in: 24 Dic. | Total por 2 Noches: $3,000 MXN
+                </div>
+                <h3 style="color: #4db6ac;">Datos del Huésped</h3>
+                <form>
+                    <input type="text" placeholder="Nombre Completo del Huésped" required style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    <input type="email" placeholder="Correo Electrónico" required style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    <input type="tel" placeholder="Teléfono de Contacto" required style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                </form>
+                
+                <h3 style="color: #4db6ac; margin-top: 30px;"><i class="fas fa-credit-card"></i> Pago en Línea</h3>
+                <p>Se requiere un *30% de anticipo ($900 MXN)* para confirmar la reserva en línea.</p>
+                
+                <button class="primary-btn hotels-btn" onclick="showScreen('confirmacion-hotel')">
+                    Pagar Anticipo con Tarjeta ($900 MXN)
+                </button>
+            </div>
+
+            <div id="confirmacion-hotel" class="screen-content">
+                <div class="confirmation-box" style="background-color: #f0fafa; border-color: #4db6ac;">
+                    <i class="fas fa-calendar-check" style="color: #4db6ac;"></i>
+                    <h2>¡Reserva Exitosa!</h2>
+                    <p>Tu habitación ha sido bloqueada. *Número de Confirmación: R78901*.</p>
+                    <p style="font-size: 0.9em;">*Hotel Diamante*. Habitación Doble Lujo. Check-in: 24/Dic.</p>
+                    <p style="margin-top: 15px;">Revisa tu email para el comprobante de pago.</p>
+                </div>
+            </div>
+
+            <!-- NUEVA PANTALLA: Guía sin Internet -->
+            <div id="guia-offline" class="screen-content">
+                <h2>🗺️ Guía Sin Internet</h2>
+                <p>Estas instrucciones funcionan sin conexión a internet.</p>
+                
+                <div class="search-form">
+                    <select id="destino-select" onchange="mostrarGuiaDestino()">
+                        <option value="">Selecciona tu destino</option>
+                        <option value="el-milagro">Rollería El Milagro</option>
+                        <option value="los-sanchez">Rollería Los Sánchez</option>
+                        <option value="santuario">Santuario de Talpa</option>
+                        <option value="plaza">Plaza Principal</option>
+                        <option value="hotel-diamante">Hotel Diamante</option>
+                        <option value="hotel-parroquia">Hotel La Parroquia</option>
+                        <option value="autolavado">Autolavado Terriquez</option>
+                    </select>
+                </div>
+
+                <div id="contenido-guia">
+                    <!-- Aquí se cargará la guía específica para cada destino -->
+                </div>
+            </div>
+            
+        </div>
+
+        <div class="nav-bar">
+            <a id="nav-dashboard" class="nav-item active" onclick="showScreen('dashboard')"><i class="fas fa-home"></i> Inicio</a>
+            <a id="nav-productos" class="nav-item" onclick="showScreen('catalogo')"><i class="fas fa-shopping-basket"></i> Productos</a>
+            <a id="nav-hoteles" class="nav-item" onclick="showScreen('busqueda-hoteles')"><i class="fas fa-bed"></i> Hoteles</a>
+            <a id="nav-carwash" class="nav-item" onclick="showScreen('autolavado')"><i class="fas fa-car"></i> Autolavado</a>
+            <a id="nav-guia" class="nav-item" onclick="showScreen('guia-offline')"><i class="fas fa-map"></i> Guía</a>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA DE LA APLICACIÓN (ACTUALIZADA) ---
+
+        const ROMPOPE_IMG = 'https://i5.walmartimages.com.mx/gr/images/product-images/img_large/00750104370140L.jpg?odnHeight=612&odnWidth=612&odnBg=FFFFFF';
+        const COCADAS_IMG = 'https://tse1.mm.bing.net/th/id/OIP.apM4iq2dfYxClbboDUnQmwHaEK?pid=ImgDetMain';
+        const MEMBRILLO_TEJOCOTE_IMG = 'https://th.bing.com/th/id/R.30a4a97bd7bdce425a80f9a60f2eb215?rik=j9xos%2fsJU1U8Yw&pid=ImgRaw&r=0'; 
+
+        const productData = {
+            'el-milagro': {
+                name: 'Rollería El Milagro',
+                address: 'Benito Juárez 12, Centro',
+                mapUrl: 'https://www.google.com/maps/search/?api=1&query=Rolleria+El+Milagro+Benito+Juarez+12+Centro+Talpa+de+Allende+Jalisco',
+                prices: { 
+                    'rollo-tradicional': 150, 
+                    'rollo-leche': 175, 
+                    'rollo-cajeta': 180,
+                    'rollo-pina': 160,
+                    'rompope': 200, 
+                    'cocadas': 65, 
+                    'ate-membrillo': 70,
+                    'dulce-tejocote': 75,
+                    'cajeta-artesanal': 120,
+                    'mermelada-guayaba': 65
+                },
+                // Imágenes específicas para Rollería El Milagro
+                images: {
+                    'rollo-cajeta': 'https://nogate.com.mx/images/uploads/descubre_el_rollo_de_guayaba_con_cajeta_un_tesoro_de_la_dulceria_mexicana.jpg',
+                    'rollo-pina': 'https://i.ytimg.com/vi/aJzUkKOzbio/maxresdefault.jpg',
+                    'dulce-tejocote': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRU_nV0dR1TpejrEaBvTFkkj6ATzCO9ZdN5wQ&s',
+                    'cajeta-artesanal': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7Zimux4dh038WSu4xUh1FoRCeB-OZJnxDhg&s',
+                    'mermelada-guayaba': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRA4b0nGYII9E0HjPs8YIIvZ2L0hNglLCXBQ&s'
+                }
+            },
+            'los-sanchez': {
+                name: 'Rollería Los Sánchez',
+                address: 'Independencia 61, Centro',
+                mapUrl: 'https://www.google.com/maps/search/?api=1&query=Rolleria+Los+Sanchez+Independencia+61+Centro+Talpa+de+Allende+Jalisco',
+                prices: { 
+                    'rollo-tradicional': 140, 
+                    'rollo-leche': 160, 
+                    'rollo-cajeta': 170,
+                    'rollo-pina': 150,
+                    'rompope': 180, 
+                    'cocadas': 55, 
+                    'ate-membrillo': 65,
+                    'dulce-tejocote': 70,
+                    'cajeta-artesanal': 110,
+                    'mermelada-guayaba': 60
+                },
+                // Imágenes específicas para Rollería Los Sánchez
+                images: {
+                    'rollo-cajeta': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRZNmdnrfUd00Ckid-wovGfPCGnBF4kroB0Q&s',
+                    'rollo-pina': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyjZDaWwvyUXLy1v_Ne4zO2W4UkMeSvLNRdw&s',
+                    'dulce-tejocote': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0FjTIMlT5Aofp5Lx2cNLbyd8m_DJZk8y0fg&s',
+                    'cajeta-artesanal': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRsMlaKARP72w5jqRPzPWDsuBbvcSMb6GZ59A&s',
+                    'mermelada-guayaba': 'https://i.blogs.es/6fba43/como-hacer-mermelada-de-guayaba-1-/450_1000.jpg'
+                }
+            }
+        };
+
+        const hotelData = {
+            'diamante': { 
+                name: 'Hotel Diamante', 
+                img: 'https://www.hospedarme.com.mx/wp-content/uploads/2019/07/hotel-diamante-hoteles-en-talpa-de-allende.jpg',
+                mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+Diamante+Talpa+de+Allende+Jalisco',
+                rooms: [
+                    { type: 'Habitación Sencilla Económica', desc: '1 cama matrimonial. 2 personas.', price: 750, img: 'https://tse3.mm.bing.net/th/id/OIP.TSGRDvWnFAZLTUvcwoGu0QHaFj?pid=ImgDetMain' },
+                    { type: 'Habitación Doble Premium', desc: '2 camas matrimoniales. Capacidad 4 personas.', price: 1500, img: 'https://cdn.easy-rez.com/production/hotels/0eeceb31127623357230dd155f5130d3/uploads/.rooms/th_0112438001684963167.png' }
+                ]
+            },
+            'parroquia': { 
+                name: 'Hotel La Parroquia', 
+                img: 'https://tse1.explicit.bing.net/th/id/OIP.pYG6gCxMn1p6j9a9exYrWAHaDf?pid=ImgDetMain',
+                mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+La+Parroquia+Talpa+de+Allende+Jalisco',
+                rooms: [
+                    { type: 'Habitación Individual Económica', desc: '1 cama individual. Ideal para peregrinos.', price: 480, img: 'https://tse1.mm.bing.net/th/id/OIP.oPuYjSZe7nCV9J0-GsvYJgHaEs?pid=ImgDetMain' },
+                    { type: 'Habitación Familiar Grande', desc: '2 camas matrimoniales y 1 individual. Capacidad 5 personas.', price: 1300, img: 'https://tse2.mm.bing.net/th/id/OIP.UuK_L0UDlzHYztULfX_mQwHaE8?pid=ImgDetMain' }
+                ]
+            },
+            'providencia': { 
+                name: 'Hotel Providencia', 
+                img: 'https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/0e/fd/13/photo0jpg.jpg?w=1200&h=1200&s=1',
+                mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+Providencia+Talpa+de+Allende+Jalisco',
+                rooms: [
+                    { type: 'Doble Estándar', desc: '2 camas dobles. Vista interior.', price: 620, img: 'https://tse1.mm.bing.net/th/id/OIP.byu84eNPAuy0QdONpOnLgHaE8?pid=ImgDetMain' },
+                ]
+            },
+            'pedregal': { 
+                name: 'Hotel Pedregal', 
+                img: 'https://th.bing.com/th/id/R.65df7e73c673ba0c7d9b48bfd6f53e38?rik=afuea%2fPctBMYgg&pid=ImgRaw&r=0',
+                mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+Pedregal+Talpa+de+Allende+Jalisco',
+                rooms: [
+                    { type: 'Habitación Pequeña', desc: '1 cama individual.', price: 500, img: 'https://tse4.mm.bing.net/th/id/OIP.wbBMc9WSYYBGJar8kIwQ5AHaFj?pid=ImgDetMain' },
+                    { type: 'Suite con Terraza', desc: '1 cama King size y terraza privada.', price: 1800, img: 'https://tse4.mm.bing.net/th/id/OIP.HFOBoLFHDuo4iQ_Rw5i1DwHaE7?pid=ImgDetMain' }
+                ]
+            },
+            'plaza': { 
+                name: 'Hotel Plaza', 
+                img: 'https://tse4.mm.bing.net/th/id/OIP.1B9eZGApx9GmQVMiUDs9MgHaDf?pid=ImgDetMain',
+                mapUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+Plaza+Talpa+de+Allende+Jalisco',
+                rooms: [
+                    { type: 'Doble Ejecutiva', desc: '2 camas matrimoniales. Moderno.', price: 700, img: 'https://tse4.mm.bing.net/th/id/OIP.D5KIAU0qawsYXUS2-tDCfQHaE8?pid=ImgDetMain' },
+                ]
+            }
+        };
+
+        // --- DATOS DE AUTOLAVADO ---
+        const carwashData = {
+            'basico': {
+                name: 'Lavado Básico',
+                description: 'Lavado exterior completo con shampoo premium y secado manual.',
+                img: 'https://www.llantasdelvalle.com/wp-content/uploads/2024/06/Auto-brillante-despu%C3%A9s-de-un-lavado-b%C3%A1sico.jpg',
+                basePrice: 150,
+                includes: [
+                    'Lavado exterior con shampoo premium',
+                    'Secado manual con microfibras',
+                    'Limpieza de vidrios exteriores',
+                    'Aspirado rápido de alfombras'
+                ],
+                duration: '20-30 minutos'
+            },
+            'completo': {
+                name: 'Lavado Completo',
+                description: 'Lavado exterior + interior básico. Aspirado y limpieza de tapicería.',
+                img: 'https://elcortijoperu.com/wp-content/uploads/Servicios-lavado-7-1024x681.jpg',
+                basePrice: 300,
+                includes: [
+                    'Lavado exterior completo',
+                    'Aspirado interior profundo',
+                    'Limpieza de tablero y consola',
+                    'Aplicación de aromatizante',
+                    'Limpieza de llantas'
+                ],
+                duration: '45-60 minutos'
+            },
+            'premium': {
+                name: 'Lavado Premium',
+                description: 'Servicio completo interior y exterior con encerado y tratamiento de llantas.',
+                img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLqm9dHERAssLuN1sCDTcMrUbSbqvKmZhr2Q&s',
+                basePrice: 500,
+                includes: [
+                    'Lavado completo interior/exterior',
+                    'Encerado a mano con cera premium',
+                    'Tratamiento de llantas y neumáticos',
+                    'Limpieza de motor básica',
+                    'Pulido de vidrios y espejos',
+                    'Aromatizante premium'
+                ],
+                duration: '60-90 minutos'
+            },
+            'detallado': {
+                name: 'Detallado Profesional',
+                description: 'Servicio premium con pulido, descontaminación y tratamiento acrílico.',
+                img: 'https://www.firstclassdetallado.com/wp-content/uploads/2019/01/Servicio-de-detallado-1-1000x500.gif',
+                basePrice: 1200,
+                includes: [
+                    'Pulido profesional de pintura',
+                    'Descontaminación de pintura',
+                    'Tratamiento acrílico protector',
+                    'Renovación de plásticos exteriores',
+                    'Limpieza profunda de tapicería',
+                    'Tratamiento de cuero',
+                    'Protección UV para pintura'
+                ],
+                duration: '3-4 horas'
+            },
+            'motor': {
+                name: 'Limpieza de Motor',
+                description: 'Limpieza profunda del compartimiento del motor con productos especializados.',
+                img: 'https://media.wd40.es/app/uploads/2020/10/22092546/Como-limpiar-el-motor-del-coche-en-seco.jpeg',
+                basePrice: 350,
+                includes: [
+                    'Limpieza profunda de motor',
+                    'Desengrasante especializado',
+                    'Protección de componentes eléctricos',
+                    'Inspección visual de fugas',
+                    'Limpieza de batería y terminales',
+                    'Aplicación de protector'
+                ],
+                duration: '45-60 minutos'
+            }
+        };
+
+        const vehicleTypePrices = {
+            'car': 1.0,      // Automóvil (precio base)
+            'suv': 1.2,      // SUV/Camioneta (+20%)
+            'truck': 1.33,   // Camión Pick-up (+33%)
+            'van': 1.47      // Van/Minivan (+47%)
+        };
+
+        // --- DATOS DE GUÍAS OFFLINE ---
+        const guiasDestinos = {
+            'el-milagro': {
+                nombre: 'Rollería El Milagro',
+                direccion: 'Benito Juárez 12, Centro',
+                desdePlaza: [
+                    { paso: 'Desde la Plaza Principal, camina hacia el norte por Calle Hidalgo', distancia: '50 metros' },
+                    { paso: 'Gira a la izquierda en Calle Benito Juárez', distancia: '30 metros' },
+                    { paso: 'La Rollería El Milagro estará a tu derecha', distancia: '20 metros', referencia: 'Junto a la farmacia' }
+                ],
+                desdeSantuario: [
+                    { paso: 'Desde el Santuario, toma la Calle Independencia hacia el oeste', distancia: '100 metros' },
+                    { paso: 'Gira a la derecha en Calle Hidalgo', distancia: '70 metros' },
+                    { paso: 'Gira a la izquierda en Calle Benito Juárez', distancia: '30 metros' },
+                    { paso: 'Destino a tu derecha', distancia: '20 metros' }
+                ],
+                referencias: ['Farmacia Guadalajara', 'Tienda de abarrotes "La Económica"', 'Color amarillo en fachada']
+            },
+            'los-sanchez': {
+                nombre: 'Rollería Los Sánchez',
+                direccion: 'Independencia 61, Centro',
+                desdePlaza: [
+                    { paso: 'Desde la Plaza Principal, camina hacia el este por Calle Independencia', distancia: '80 metros' },
+                    { paso: 'La Rollería Los Sánchez estará a tu izquierda', distancia: '60 metros', referencia: 'Esquina con Calle Morelos' }
+                ],
+                desdeSantuario: [
+                    { paso: 'Desde el Santuario, camina directo por Calle Independencia', distancia: '150 metros' },
+                    { paso: 'Destino a tu izquierda después del mercado', distancia: '50 metros' }
+                ],
+                referencias: ['Esquina con Calle Morelos', 'Frente a la panadería', 'Letrero rojo grande']
+            },
+            'santuario': {
+                nombre: 'Santuario de Talpa',
+                direccion: 'Plaza Principal S/N',
+                desdePlaza: [
+                    { paso: 'Estás en la Plaza Principal', distancia: '0 metros' },
+                    { paso: 'El Santuario se encuentra en el lado este de la plaza', distancia: '30 metros' }
+                ],
+                referencias: ['Edificio blanco con campanarios', 'Plaza principal', 'Árboles grandes alrededor']
+            },
+            'plaza': {
+                nombre: 'Plaza Principal',
+                direccion: 'Centro de Talpa',
+                referencias: ['Kiosko central', 'Jardines', 'Banquitas', 'Vendedores locales']
+            },
+            'hotel-diamante': {
+                nombre: 'Hotel Diamante',
+                direccion: 'Calle Hidalgo 45, Centro',
+                desdePlaza: [
+                    { paso: 'Desde la Plaza Principal, camina hacia el norte por Calle Hidalgo', distancia: '120 metros' },
+                    { paso: 'El Hotel Diamante estará a tu izquierda', distancia: '100 metros', referencia: 'Después de la tienda de souvenirs' }
+                ],
+                referencias: ['Fachada color beige', 'Letrero iluminado', 'Estacionamiento propio']
+            },
+            'hotel-parroquia': {
+                nombre: 'Hotel La Parroquia',
+                direccion: 'Independencia 25, Centro',
+                desdePlaza: [
+                    { paso: 'Desde la Plaza Principal, camina hacia el este por Calle Independencia', distancia: '40 metros' },
+                    { paso: 'El hotel estará a tu derecha', distancia: '30 metros', referencia: 'Junto a la iglesia' }
+                ],
+                referencias: ['Edificio colonial', 'Ventanas verdes', 'Junto a la iglesia']
+            },
+            'autolavado': {
+                nombre: 'Autolavado Terriquez',
+                direccion: 'Av. Revolución 345, Centro',
+                desdePlaza: [
+                    { paso: 'Desde la Plaza Principal, camina hacia el sur por Calle Morelos', distancia: '200 metros' },
+                    { paso: 'Gira a la derecha en Av. Revolución', distancia: '100 metros' },
+                    { paso: 'El autolavado estará a tu izquierda', distancia: '45 metros', referencia: 'Frente a la gasolinera' }
+                ],
+                referencias: ['Letrero azul grande', 'Frente a gasolinera Pemex', '6 bahías de lavado', 'Estacionamiento amplio']
+            }
+        };
+
+        let currentRomeriId = 'el-milagro'; 
+        let currentHotelId = 'diamante';
+        let currentWashId = 'basico';
+
+        const screens = {
+            'dashboard': { title: 'Talpa Sabor & Descanso', headerClass: 'header-products' },
+            'catalogo': { title: 'Comprar Productos', headerClass: 'header-products' },
+            'romeria-products-view': { title: 'Productos de Romería', headerClass: 'header-products' },
+            'producto-detalle': { title: 'Personalizar Pedido', headerClass: 'header-products' },
+            'carrito': { title: 'Checkout y Pago', headerClass: 'header-products' },
+            'confirmacion-compra': { title: 'Compra Finalizada', headerClass: 'header-products' },
+            'busqueda-hoteles': { title: 'Reservar Hoteles', headerClass: 'header-hotels' },
+            'resultados-hoteles': { title: 'Hoteles Disponibles', headerClass: 'header-hotels' },
+            'hotel-detalle': { title: 'Detalles del Hotel', headerClass: 'header-hotels' },
+            'reserva-huesped': { title: 'Datos de Reserva', headerClass: 'header-hotels' },
+            'confirmacion-hotel': { title: 'Reserva Finalizada', headerClass: 'header-hotels' },
+            'autolavado': { title: 'Autolavado Terriquez', headerClass: 'header-carwash' },
+            'wash-detail': { title: 'Detalle del Servicio', headerClass: 'header-carwash' },
+            'reserva-autolavado': { title: 'Reservar Autolavado', headerClass: 'header-carwash' },
+            'confirmacion-autolavado': { title: 'Reserva Confirmada', headerClass: 'header-carwash' },
+            'guia-offline': { title: 'Guía Sin Internet', headerClass: 'header-products' }
+        };
+
+        let historyStack = ['dashboard'];
+        let currentLang = 'es';
+
+        // --- SERVICE WORKER PARA FUNCIONALIDAD OFFLINE ---
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js')
+                .then(() => console.log('Service Worker registrado'))
+                .catch(() => console.log('Service Worker no compatible'));
+        }
+
+        // --- DETECCIÓN DE CONEXIÓN ---
+        function updateOnlineStatus() {
+            const indicator = document.getElementById('offline-indicator');
+            if (!navigator.onLine) {
+                indicator.style.display = 'block';
+                // Cambiar enlaces de mapas a la guía offline
+                document.querySelectorAll('.location-btn').forEach(btn => {
+                    const originalHref = btn.href;
+                    btn.onclick = function(e) {
+                        if (!navigator.onLine) {
+                            e.preventDefault();
+                            // Redirigir a la guía offline
+                            if (btn.closest('.romeria-card')) {
+                                const romeriaId = btn.closest('.romeria-card').onclick.toString().includes('el-milagro') ? 'el-milagro' : 'los-sanchez';
+                                document.getElementById('destino-select').value = romeriaId;
+                                mostrarGuiaDestino();
+                                showScreen('guia-offline');
+                            }
+                        }
+                    };
+                    btn.querySelector('.location-text').textContent = 'Guía Offline';
+                });
+            } else {
+                indicator.style.display = 'none';
+                // Restaurar comportamiento normal
+                document.querySelectorAll('.location-btn').forEach(btn => {
+                    btn.onclick = null;
+                    btn.querySelector('.location-text').textContent = 'Ubicación';
+                });
+            }
+        }
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
+        // --- FUNCIÓN PARA MOSTRAR GUÍA ---
+        function mostrarGuiaDestino() {
+            const select = document.getElementById('destino-select');
+            const destinoId = select.value;
+            const contenido = document.getElementById('contenido-guia');
+            
+            if (!destinoId) {
+                contenido.innerHTML = '<p>Selecciona un destino para ver las instrucciones.</p>';
+                return;
+            }
+            
+            const destino = guiasDestinos[destinoId];
+            let html = `
+                <div class="offline-guide">
+                    <h3 style="color: #4db6ac; margin-top: 0;">${destino.nombre}</h3>
+                    <p><strong>Dirección:</strong> ${destino.direccion}</p>
+                    
+                    <div class="offline-map">
+                        <i class="fas fa-map-marked-alt" style="font-size: 3em; margin-bottom: 10px;"></i>
+                        <p>Mapa de referencia offline</p>
+                    </div>
+            `;
+            
+            // Agregar rutas desde puntos principales
+            if (destino.desdePlaza) {
+                html += `<h4>Desde la Plaza Principal:</h4>`;
+                destino.desdePlaza.forEach((paso, index) => {
+                    html += `
+                        <div class="direction-step">
+                            <div class="step-number">${index + 1}</div>
+                            <div class="step-content">
+                                <div>${paso.paso}</div>
+                                ${paso.referencia ? `<div class="landmark">Referencia: ${paso.referencia}</div>` : ''}
+                                <div class="distance">${paso.distancia}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            if (destino.desdeSantuario) {
+                html += `<h4>Desde el Santuario:</h4>`;
+                destino.desdeSantuario.forEach((paso, index) => {
+                    html += `
+                        <div class="direction-step">
+                            <div class="step-number">${index + 1}</div>
+                            <div class="step-content">
+                                <div>${paso.paso}</div>
+                                ${paso.referencia ? `<div class="landmark">Referencia: ${paso.referencia}</div>` : ''}
+                                <div class="distance">${paso.distancia}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            // Agregar referencias visuales
+            if (destino.referencias) {
+                html += `<h4>Referencias para identificar:</h4><ul>`;
+                destino.referencias.forEach(ref => {
+                    html += `<li>${ref}</li>`;
+                });
+                html += `</ul>`;
+            }
+            
+            html += `</div>`;
+            contenido.innerHTML = html;
+        }
+
+        // --- ALMACENAMIENTO OFFLINE PARA DATOS ---
+        function setupOfflineStorage() {
+            // Guardar datos importantes en localStorage para acceso offline
+            if (!localStorage.getItem('talpaData')) {
+                const offlineData = {
+                    productos: productData,
+                    hoteles: hotelData,
+                    autolavado: carwashData,
+                    guias: guiasDestinos,
+                    ultimaActualizacion: new Date().toISOString()
+                };
+                localStorage.setItem('talpaData', JSON.stringify(offlineData));
+            }
+        }
+
+        // --- Funciones de Navegación y Vistas ---
+
+        function showScreen(screenId) {
+            // Asegura que no se duplique el estado en el historial si es la misma pantalla
+            if (historyStack[historyStack.length - 1] !== screenId) {
+                historyStack.push(screenId);
+            }
+            
+            // Oculta todas las pantallas
+            document.querySelectorAll('.screen-content').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            // Muestra la pantalla solicitada
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.classList.add('active');
+            } else {
+                console.error(`Error: Pantalla con ID '${screenId}' no encontrada.`);
+                return; 
+            }
+
+            // Actualiza la cabecera
+            const header = document.getElementById('app-header');
+            const info = screens[screenId] || screens['dashboard'];
+            document.getElementById('header-title').textContent = info.title;
+            header.classList.remove('header-products', 'header-hotels', 'header-carwash');
+            header.classList.add(info.headerClass);
+
+            // Actualiza la barra de navegación inferior
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if (screenId.includes('autolavado') || screenId.includes('wash') || screenId.includes('carwash')) {
+                document.getElementById('nav-carwash').classList.add('active');
+            } else if (screenId.includes('hotel') || screenId.includes('reserva') || screenId.includes('resultados') || screenId.includes('busqueda')) {
+                document.getElementById('nav-hoteles').classList.add('active');
+            } else if (screenId.includes('producto') || screenId.includes('catalogo') || screenId.includes('carrito') || screenId.includes('romeria')) {
+                document.getElementById('nav-productos').classList.add('active');
+            } else if (screenId.includes('guia')) {
+                document.getElementById('nav-guia').classList.add('active');
+            } else {
+                document.getElementById('nav-dashboard').classList.add('active');
+            }
+        }
+        
+        function goBack() {
+            if (historyStack.length > 1) {
+                historyStack.pop(); 
+                const previousScreenId = historyStack[historyStack.length - 1];
+                
+                document.querySelectorAll('.screen-content').forEach(screen => {
+                    screen.classList.remove('active');
+                });
+                
+                // Muestra la pantalla previa
+                const targetScreen = document.getElementById(previousScreenId);
+                if (targetScreen) {
+                    targetScreen.classList.add('active');
+                } else {
+                     // Si la pantalla anterior no existe (error), regresamos al dashboard por seguridad
+                    showScreen('dashboard');
+                    return;
+                }
+                
+                // Actualiza la cabecera
+                const header = document.getElementById('app-header');
+                const info = screens[previousScreenId] || screens['dashboard'];
+                document.getElementById('header-title').textContent = info.title;
+                header.classList.remove('header-products', 'header-hotels', 'header-carwash');
+                header.classList.add(info.headerClass);
+            }
+        }
+
+        // --- Funciones Módulo Autolavado ---
+
+        function showWashDetail(washId) {
+            currentWashId = washId;
+            const data = carwashData[washId];
+            
+            if (!data) {
+                console.error(`Error: Data para servicio de lavado ID '${washId}' no encontrada.`);
+                alert(`Error al cargar el servicio de lavado ${washId}.`);
+                return;
+            }
+
+            // Actualizar la vista de detalle
+            document.getElementById('wash-detail-title').textContent = data.name;
+            document.getElementById('wash-detail-name').textContent = data.name;
+            document.getElementById('wash-detail-desc').textContent = data.description;
+            document.getElementById('wash-detail-img').src = data.img;
+
+            // Actualizar lista de inclusiones
+            const includesList = document.getElementById('wash-includes-list');
+            includesList.innerHTML = '';
+            data.includes.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                includesList.appendChild(li);
+            });
+
+            // Configurar selector de tipo de vehículo
+            const vehicleSelect = document.getElementById('vehicle-type');
+            vehicleSelect.innerHTML = `
+                <option value="car" selected>Automóvil - $${data.basePrice} MXN</option>
+                <option value="suv">SUV/Camioneta - $${Math.round(data.basePrice * vehicleTypePrices.suv)} MXN</option>
+                <option value="truck">Camión Pick-up - $${Math.round(data.basePrice * vehicleTypePrices.truck)} MXN</option>
+                <option value="van">Van/Minivan - $${Math.round(data.basePrice * vehicleTypePrices.van)} MXN</option>
+            `;
+
+            // Actualizar precio inicial
+            updateWashPrice();
+            showScreen('wash-detail');
+        }
+
+        function updateWashPrice() {
+            const washData = carwashData[currentWashId];
+            const vehicleSelect = document.getElementById('vehicle-type');
+            const vehicleType = vehicleSelect.value;
+            
+            const priceMultiplier = vehicleTypePrices[vehicleType] || 1.0;
+            const finalPrice = Math.round(washData.basePrice * priceMultiplier);
+            
+            document.getElementById('wash-detail-price-display').innerHTML = `Total: $${finalPrice.toLocaleString('es-MX')} MXN`;
+        }
+
+        // --- Funciones Módulo Productos ---
+
+        function showRomeriasProducts(romeriaId) {
+            currentRomeriId = romeriaId;
+            const data = productData[romeriaId];
+
+            if (!data) {
+                console.error(`Error: Data para Romería ID '${romeriaId}' no encontrada.`);
+                alert(`Error al cargar la romería ${romeriaId}.`);
+                return;
+            }
+
+            // 1. Título y nombre
+            document.getElementById('romeria-products-title').textContent = `Productos de ${data.name}`;
+            
+            // 2. Precios
+            // *IMPORTANTE*: Asegurar que todos los IDs existan en el HTML
+            try {
+                document.getElementById('price-rollo-tradicional').textContent = `$${data.prices['rollo-tradicional']} MXN`;
+                document.getElementById('price-rollo-leche').textContent = `$${data.prices['rollo-leche']} MXN`;
+                document.getElementById('price-rollo-cajeta').textContent = `$${data.prices['rollo-cajeta']} MXN`;
+                document.getElementById('price-rollo-pina').textContent = `$${data.prices['rollo-pina']} MXN`;
+                document.getElementById('price-rompope').textContent = `$${data.prices['rompope']} MXN`;
+                document.getElementById('price-cocadas').textContent = `$${data.prices['cocadas']} MXN`;
+                document.getElementById('price-ate-membrillo').textContent = `$${data.prices['ate-membrillo']} MXN`;
+                document.getElementById('price-dulce-tejocote').textContent = `$${data.prices['dulce-tejocote']} MXN`;
+                document.getElementById('price-cajeta-artesanal').textContent = `$${data.prices['cajeta-artesanal']} MXN`;
+                document.getElementById('price-mermelada-guayaba').textContent = `$${data.prices['mermelada-guayaba']} MXN`;
+            } catch (e) {
+                console.error("Error al actualizar precios:", e);
+            }
+
+            // 3. Actualizar imágenes específicas para esta romería
+            const productImages = data.images || {};
+            
+            // Actualizar imágenes de productos específicos
+            if (productImages['rollo-cajeta']) {
+                const rolloCajetaItem = document.querySelector('.product-item[onclick="showProductDetail(\'rollo-cajeta\')"]');
+                if (rolloCajetaItem) {
+                    const img = rolloCajetaItem.querySelector('img');
+                    if (img) img.src = productImages['rollo-cajeta'];
+                }
+            }
+            
+            if (productImages['rollo-pina']) {
+                const rolloPinaItem = document.querySelector('.product-item[onclick="showProductDetail(\'rollo-pina\')"]');
+                if (rolloPinaItem) {
+                    const img = rolloPinaItem.querySelector('img');
+                    if (img) img.src = productImages['rollo-pina'];
+                }
+            }
+            
+            if (productImages['dulce-tejocote']) {
+                const dulceTejocoteItem = document.querySelector('.product-item[onclick="showProductDetail(\'dulce-tejocote\')"]');
+                if (dulceTejocoteItem) {
+                    const img = dulceTejocoteItem.querySelector('img');
+                    if (img) img.src = productImages['dulce-tejocote'];
+                }
+            }
+            
+            if (productImages['cajeta-artesanal']) {
+                const cajetaItem = document.querySelector('.product-item[onclick="showProductDetail(\'cajeta-artesanal\')"]');
+                if (cajetaItem) {
+                    const img = cajetaItem.querySelector('img');
+                    if (img) img.src = productImages['cajeta-artesanal'];
+                }
+            }
+            
+            if (productImages['mermelada-guayaba']) {
+                const mermeladaItem = document.querySelector('.product-item[onclick="showProductDetail(\'mermelada-guayaba\')"]');
+                if (mermeladaItem) {
+                    const img = mermeladaItem.querySelector('img');
+                    if (img) img.src = productImages['mermelada-guayaba'];
+                }
+            }
+
+            // 4. Actualizar el botón de ubicación en la vista de productos
+            const locationBtn = document.getElementById('romeria-location-btn');
+            if (locationBtn) {
+                locationBtn.href = data.mapUrl;
+            }
+
+            showScreen('romeria-products-view');
+        }
+
+        function showProductDetail(productId) {
+            const data = productData[currentRomeriId];
+            let priceBase = data.prices['rollo-tradicional']; 
+            let productDetails = {};
+
+            // Definición de detalles basada en el ID del producto
+            if (productId === 'rollo-tradicional') {
+                productDetails.name = 'Rollo de Guayaba Tradicional';
+                productDetails.desc = 'Fresco y auténtico sabor a guayaba, directamente de la Romería.';
+                productDetails.img = 'https://i.pinimg.com/originals/fd/bd/6c/fdbd6cdf926e5844ced66b9d775b53c9.jpg';
+                priceBase = data.prices[productId];
+            } else if (productId === 'rollo-leche') {
+                productDetails.name = 'Rollo Relleno de Leche Quemada';
+                productDetails.desc = 'La combinación perfecta de dulce y cremoso.';
+                productDetails.img = 'https://gourmetdemexico.com.mx/wp-content/uploads/2023/09/rollo-de-guayaba3-1024x678.jpg';
+                priceBase = data.prices[productId];
+            } else if (productId === 'rollo-cajeta') {
+                productDetails.name = 'Rollo de Cajeta';
+                productDetails.desc = 'Delicioso rollo relleno de cajeta artesanal.';
+                // Usar imagen específica si está disponible
+                productDetails.img = data.images && data.images['rollo-cajeta'] 
+                    ? data.images['rollo-cajeta'] 
+                    : 'https://nogate.com.mx/images/uploads/descubre_el_rollo_de_guayaba_con_cajeta_un_tesoro_de_la_dulceria_mexicana.jpg';
+                priceBase = data.prices[productId];
+            } else if (productId === 'rollo-pina') {
+                productDetails.name = 'Rollo de Piña';
+                productDetails.desc = 'Exquisito rollo con relleno de piña caramelizada.';
+                // Usar imagen específica si está disponible
+                productDetails.img = data.images && data.images['rollo-pina'] 
+                    ? data.images['rollo-pina'] 
+                    : 'https://i.ytimg.com/vi/aJzUkKOzbio/maxresdefault.jpg';
+                priceBase = data.prices[productId];
+            } else if (productId === 'rompope') {
+                 productDetails.name = 'Rompope Artesanal (1L)';
+                 productDetails.desc = 'Con la receta secreta de la casa, sabor nuez.';
+                 productDetails.img = ROMPOPE_IMG;
+                 priceBase = data.prices[productId];
+            } else if (productId === 'cocadas') {
+                 productDetails.name = 'Cocadas Tradicionales (Paquete)';
+                 productDetails.desc = 'Dulce de coco suave, recién horneado.';
+                 productDetails.img = COCADAS_IMG;
+                 priceBase = data.prices[productId];
+            } else if (productId === 'ate-membrillo') {
+                 productDetails.name = 'Ate de Membrillo (200g)';
+                 productDetails.desc = 'Un clásico dulce de fruta, ideal para acompañar queso.';
+                 productDetails.img = MEMBRILLO_TEJOCOTE_IMG;
+                 priceBase = data.prices[productId];
+            } else if (productId === 'dulce-tejocote') {
+                 productDetails.name = 'Dulce de Tejocote (200g)';
+                 productDetails.desc = 'Dulce tradicional de tejocote, sabor único.';
+                 // Usar imagen específica si está disponible
+                 productDetails.img = data.images && data.images['dulce-tejocote'] 
+                    ? data.images['dulce-tejocote'] 
+                    : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRU_nV0dR1TpejrEaBvTFkkj6ATzCO9ZdN5wQ&s';
+                 priceBase = data.prices[productId];
+            } else if (productId === 'cajeta-artesanal') {
+                 productDetails.name = 'Cajeta Artesanal (500g)';
+                 productDetails.desc = 'Deliciosa cajeta de leche de cabra, elaborada tradicionalmente.';
+                 // Usar imagen específica si está disponible
+                 productDetails.img = data.images && data.images['cajeta-artesanal'] 
+                    ? data.images['cajeta-artesanal'] 
+                    : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7Zimux4dh038WSu4xUh1FoRCeB-OZJnxDhg&s';
+                 priceBase = data.prices[productId];
+            } else if (productId === 'mermelada-guayaba') {
+                 productDetails.name = 'Mermelada de Guayaba (250g)';
+                 productDetails.desc = 'Mermelada casera con el auténtico sabor de la guayaba.';
+                 // Usar imagen específica si está disponible
+                 productDetails.img = data.images && data.images['mermelada-guayaba'] 
+                    ? data.images['mermelada-guayaba'] 
+                    : 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRA4b0nGYII9E0HjPs8YIIvZ2L0hNglLCXBQ&s';
+                 priceBase = data.prices[productId];
+            } else {
+                console.error("Producto no reconocido:", productId);
+                return;
+            }
+
+            // Actualizar la vista de detalle
+            document.getElementById('product-detail-name').textContent = productDetails.name;
+            document.getElementById('product-detail-desc').textContent = productDetails.desc;
+            document.getElementById('product-detail-img').src = productDetails.img;
+            
+            // Actualizar opciones de tamaño/precio (Solo para Rollos)
+            const sizeSelect = document.getElementById('size');
+            if (productId.includes('rollo')) {
+                sizeSelect.innerHTML = `
+                    <option value="s">Pequeño (250g) - $${priceBase} MXN</option>
+                    <option value="m" selected>Mediano (500g) - $${priceBase + 50} MXN</option>
+                    <option value="l">Grande (1kg) - $${priceBase + 100} MXN</option>
+                `;
+            } else {
+                 sizeSelect.innerHTML = `<option value="m">Talla Única - $${priceBase} MXN</option>`;
+            }
+            
+            // Forzar cantidad a 1 al cargar el producto
+            document.getElementById('quantity').value = 1;
+            
+            updateProductPrice();
+            showScreen('producto-detalle');
+        }
+        
+        function updateProductPrice() {
+            // Función para recalcular el precio total
+            const sizeSelect = document.getElementById('size');
+            if (sizeSelect.options.length === 0) return;
+            
+            const basePriceText = sizeSelect.options[sizeSelect.selectedIndex].textContent;
+            const match = basePriceText.match(/\$(\d+) MXN/);
+            
+            let basePrice = match ? parseInt(match[1]) : 0;
+            const quantity = parseInt(document.getElementById('quantity').value) || 1;
+            
+            const total = basePrice * quantity;
+            document.getElementById('product-detail-price-display').innerHTML = `Precio Total Estimado: **$${total.toLocaleString('es-MX')} MXN**`;
+        }
+
+        // --- Funciones Módulo Hoteles ---
+
+        function showHotelDetails(hotelId) {
+            currentHotelId = hotelId;
+            const data = hotelData[hotelId];
+            
+            if (!data) {
+                console.error(`Error: Data para Hotel ID '${hotelId}' no encontrada.`);
+                alert(`Error al cargar el hotel ${hotelId}.`);
+                return;
+            }
+
+            document.getElementById('header-title').textContent = data.name;
+            document.getElementById('hotel-detail-name-title').textContent = data.name;
+            document.getElementById('hotel-detail-main-img').src = data.img;
+
+            const roomContainer = document.getElementById('room-list-container');
+            roomContainer.innerHTML = ''; 
+
+            data.rooms.forEach(room => {
+                const roomCard = document.createElement('div');
+                roomCard.classList.add('room-card');
+                roomCard.setAttribute('onclick', `showScreen('reserva-huesped')`);
+                roomCard.innerHTML = `
+                    <img src="${room.img}" alt="${room.type}">
+                    <div class="room-details">
+                        <h4>${room.type}</h4>
+                        <p>${room.desc}</p>
+                    </div>
+                    <div class="room-price-info">
+                        <span class="price">$${room.price.toLocaleString('es-MX')} MXN</span>
+                        <p class="per-night">por noche</p>
+                        <button class="reserve-btn">Reservar</button>
+                    </div>
+                `;
+                roomContainer.appendChild(roomCard);
+            });
+
+            showScreen('hotel-detalle');
+        }
+
+        // --- Función de Idioma (Simulación) ---
+
+        function toggleLanguage() {
+            const langDisplay = document.getElementById('current-language');
+            const slogan = document.getElementById('slogan');
+
+            if (currentLang === 'es') {
+                currentLang = 'en';
+                langDisplay.textContent = 'Language: English';
+                slogan.textContent = '"Your complete guide for flavor and rest in Talpa."';
+                document.getElementById('header-title').textContent = screens[historyStack[historyStack.length - 1]].title.replace('Comprar Productos', 'Buy Products').replace('Reservar Hoteles', 'Book Hotels').replace('Checkout y Pago', 'Checkout and Payment').replace('Autolavado Terriquez', 'Terriquez Car Wash');
+                alert('Language changed to English (Simulation).');
+            } else {
+                currentLang = 'es';
+                langDisplay.textContent = 'Idioma: Español';
+                slogan.textContent = '"Tu guía completa para el sabor y el descanso en Talpa."';
+                document.getElementById('header-title').textContent = screens[historyStack[historyStack.length - 1]].title;
+                alert('Idioma cambiado a Español (Simulación).');
+            }
+        }
+        
+        // --- INICIALIZACIÓN ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializar la aplicación en el Dashboard
+            showScreen('dashboard');
+            setupOfflineStorage();
+            updateOnlineStatus();
+            
+            // Precargar guías
+            showRomeriasProducts('el-milagro');
+            historyStack = ['dashboard']; 
+            document.getElementById('romeria-products-view').classList.remove('active');
+            document.getElementById('dashboard').classList.add('active');
+            document.getElementById('header-title').textContent = screens['dashboard'].title;
+            
+            // Añadir funcionalidad a los botones de reserva de autolavado
+            document.querySelectorAll('.book-wash-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const card = this.closest('.wash-service-card');
+                    const washId = card.getAttribute('onclick')?.match(/'([^']+)'/)?.[1] || 'basico';
+                    showWashDetail(washId);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
